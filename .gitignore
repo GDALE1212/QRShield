@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.venv/
+venv/
+env/
+.python-version
+
+Environment variables
+.env
+.env.*
+!.env.example
+
+#Python Tools 
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+#Node
+*.log
+.DS_Store
+Thumbs.db
+
+#IDE
+.vscode/
+.idea/
+
+#OS
+Desktop.ini
