@@ -93,11 +93,14 @@ export function ResultsPanel({
   const analysis = result?.analysis ?? null
 
   return (
-    <section className="flex min-h-[560px] flex-col overflow-hidden rounded-lg bg-panel">
+    <section className="flex min-h-[560px] flex-col overflow-hidden rounded-lg border border-panel-border bg-panel shadow-panel">
       <header className="flex items-center justify-between gap-3 px-5 py-4">
-        <h2 className="font-mono text-sm font-semibold uppercase tracking-[0.22em] text-accent">
-          Result
-        </h2>
+        <div className="flex items-center gap-2">
+          <span className="h-3 w-1 rounded-full bg-brand" aria-hidden="true" />
+          <h2 className="font-mono text-sm font-semibold uppercase tracking-[0.22em] text-accent">
+            Result
+          </h2>
+        </div>
         {phase !== 'idle' && (
           <span
             className={`rounded-md px-2 py-1 font-mono text-[10px] uppercase tracking-widest ${phaseStyle}`}
@@ -159,7 +162,7 @@ export function ResultsPanel({
             </>
           ) : (
             <>
-              <div className="rounded-md bg-tile p-3 text-muted">
+              <div className="rounded-md bg-brand/10 p-3 text-brand">
                 <ScanIcon className="h-6 w-6" />
               </div>
               <p className="mt-4 font-mono text-[11px] uppercase tracking-widest text-muted">

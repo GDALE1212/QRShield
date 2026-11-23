@@ -97,8 +97,8 @@ export function ImageUploader({ onScan, isBusy }: ImageUploaderProps) {
       />
 
       <div
-        className={`relative flex min-h-64 flex-col items-center justify-center rounded-lg border border-line/60 p-5 text-center transition-colors sm:min-h-72 ${
-          dragging ? 'bg-active' : 'bg-input'
+        className={`relative flex min-h-64 flex-col items-center justify-center rounded-lg border p-5 text-center transition-colors sm:min-h-72 ${
+          dragging ? 'border-brand/60 bg-active' : 'border-line/60 bg-input'
         }`}
         onDragEnter={(event) => {
           event.preventDefault()
@@ -124,7 +124,7 @@ export function ImageUploader({ onScan, isBusy }: ImageUploaderProps) {
           </div>
         ) : (
           <div className="flex flex-col items-center gap-3">
-            <div className="rounded-md bg-tile p-3 text-muted">
+            <div className="rounded-md bg-brand/10 p-3 text-brand">
               <UploadIcon className="h-6 w-6" />
             </div>
             <div>

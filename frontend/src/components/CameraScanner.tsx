@@ -33,7 +33,7 @@ export function CameraScanner({ onFrame }: CameraScannerProps) {
 
   return (
     <div>
-      <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-input sm:aspect-video">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-input ring-1 ring-inset ring-brand/20 sm:aspect-video">
         <video
           ref={videoRef}
           muted
@@ -44,12 +44,12 @@ export function CameraScanner({ onFrame }: CameraScannerProps) {
 
         <div className="pointer-events-none absolute inset-0">
           <div className="absolute inset-x-5 top-5 bottom-5 sm:inset-x-12 sm:top-8 sm:bottom-8">
-            <span className="absolute left-0 top-0 h-7 w-7 rounded-tl-md border-l-2 border-t-2 border-ink/80" />
-            <span className="absolute right-0 top-0 h-7 w-7 rounded-tr-md border-r-2 border-t-2 border-ink/80" />
-            <span className="absolute bottom-0 left-0 h-7 w-7 rounded-bl-md border-b-2 border-l-2 border-ink/80" />
-            <span className="absolute bottom-0 right-0 h-7 w-7 rounded-br-md border-b-2 border-r-2 border-ink/80" />
+            <span className="absolute left-0 top-0 h-7 w-7 rounded-tl-md border-l-2 border-t-2 border-brand" />
+            <span className="absolute right-0 top-0 h-7 w-7 rounded-tr-md border-r-2 border-t-2 border-brand" />
+            <span className="absolute bottom-0 left-0 h-7 w-7 rounded-bl-md border-b-2 border-l-2 border-brand" />
+            <span className="absolute bottom-0 right-0 h-7 w-7 rounded-br-md border-b-2 border-r-2 border-brand" />
             {isActive && (
-              <span className="scanline absolute left-2 right-2 top-2 h-px bg-ink/70" />
+              <span className="scanline absolute left-2 right-2 top-2 h-px bg-brand/80" />
             )}
           </div>
         </div>
@@ -57,7 +57,7 @@ export function CameraScanner({ onFrame }: CameraScannerProps) {
         {!isActive && (
           <div className="absolute inset-0 grid place-items-center bg-overlay p-6 text-center">
             <div>
-              <div className="mx-auto grid h-12 w-12 place-items-center rounded-md bg-tile text-muted">
+              <div className="mx-auto grid h-12 w-12 place-items-center rounded-md bg-brand/10 text-brand">
                 <CameraIcon className="h-6 w-6" />
               </div>
               <p className="mt-3 text-sm text-ink">Camera feed idle</p>

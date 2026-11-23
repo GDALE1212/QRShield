@@ -140,9 +140,9 @@ All colors are defined once in `src/index.css` and consumed through semantic Tai
 | Token | Dark | Light | Use |
 | --- | --- | --- | --- |
 | `--color-background` | `#080F1C` | `#F2F7FB` | Primary background |
-| `--color-surface` | `#101D30` | `#FFFFFF` | Panels and navigation surface |
-| `--color-card` | `#14243A` | `#E6EFF6` | Cards and input containers |
-| `--color-border` | `#29425E` | `#C9D6E3` | Borders and dividers |
+| `--color-surface` | `#14243A` | `#FFFFFF` | Panels and navigation surface |
+| `--color-card` | `#1C304B` | `#E4EDF6` | Cards and input containers |
+| `--color-border` | `#34516F` | `#B9CADB` | Borders and dividers |
 | `--color-text-primary` | `#E8F3FA` | `#101D30` | Headings and primary text |
 | `--color-text-secondary` | `#91A4B8` | `#4F647A` | Muted text and icons |
 
@@ -152,6 +152,7 @@ All colors are defined once in `src/index.css` and consumed through semantic Tai
 | --- | --- | --- | --- |
 | `--color-accent` / `--color-accent-hover` | `#27B5D8` / `#1F9FBE` | `#178BAB` / `#126F8A` | Primary actions, active navigation, focus, links |
 | `--color-accent-secondary` | `#70DDF2` | `#2FAFCB` | Secondary highlights and informational accents |
+| `--color-brand` | `#F16D75` | `#C4444E` | Logo and subtle scanner/result branding |
 | `--color-warning` | `#F2B84B` | `#9A6700` | Capturing state, analysis unavailable, medium severity |
 | `--color-success` | `#35C98A` | `#1F8F60` | Safe verdict, completed steps, low severity |
 | `--color-danger` | `#F16D75` | `#C4444E` | Errors, failed phase, high severity, dangerous verdict |
@@ -159,9 +160,11 @@ All colors are defined once in `src/index.css` and consumed through semantic Tai
 | `--color-disabled` | `#2A3D57` | `#D7E2EC` | Disabled controls |
 | `--color-focus` | `#27B5D8` | `#178BAB` | Keyboard focus ring |
 | `--color-input` | `#0B1728` | `#F8FAFD` | Inputs, drop zones, payload, and table backgrounds |
-| `--color-hover` | `#172A42` | `#E6EFF6` | Hover surfaces |
+| `--color-hover` | `#1A2C45` | `#DFE9F3` | Hover surfaces |
 | `--color-active-nav` | `#153A49` | `#DCEFF6` | Active navigation item |
 | `--color-overlay` | `rgba(8, 15, 28, 0.92)` | `rgba(242, 247, 251, 0.94)` | Camera and mobile header overlays |
+| `--color-panel-border` | `#3A5A7A` | `#B4C7D9` | Scanner and results card borders |
+| `--shadow-panel` | `rgba(0, 0, 0, 0.45)` | `rgba(16, 29, 48, 0.1)` | Scanner and results card elevation |
 
 Theme precedence is stored preference, then OS `prefers-color-scheme`, then dark. The theme is applied before React mounts to avoid flashing. Typography uses Space Grotesk for text at a 500 base weight and IBM Plex Mono for technical labels. Layout uses a single-row top navigation with an accent underline indicator, solid backgrounds, restrained dividers, and restrained radii on larger surfaces; decorative gradients, glow, and the technical grid are not used.
 
