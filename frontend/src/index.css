@@ -1,17 +1,126 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
-:root {
-  font-family: Inter, system-ui, sans-serif;
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-background: #080F1C;
+  --color-surface: #101D30;
+  --color-card: #14243A;
+  --color-border: #29425E;
+  --color-text-primary: #E8F3FA;
+  --color-text-secondary: #91A4B8;
+
+  --qr-accent: #27B5D8;
+  --qr-accent-secondary: #70DDF2;
+  --qr-accent-hover: #1F9FBE;
+  --qr-warning: #F2B84B;
+  --qr-success: #35C98A;
+  --qr-danger: #F16D75;
+  --qr-info: #70DDF2;
+  --qr-disabled: #2A3D57;
+  --qr-focus: #27B5D8;
+  --qr-input: #0B1728;
+  --qr-hover: #172A42;
+  --qr-active: #153A49;
+  --qr-overlay: rgba(8, 15, 28, 0.92);
+
+  --color-accent: var(--qr-accent);
+  --color-accent-secondary: var(--qr-accent-secondary);
+  --color-accent-hover: var(--qr-accent-hover);
+  --color-warning: var(--qr-warning);
+  --color-success: var(--qr-success);
+  --color-danger: var(--qr-danger);
+  --color-info: var(--qr-info);
+  --color-disabled: var(--qr-disabled);
+  --color-focus: var(--qr-focus);
+  --color-input: var(--qr-input);
+  --color-hover: var(--qr-hover);
+  --color-active-nav: var(--qr-active);
+  --color-overlay: var(--qr-overlay);
+
+  --qr-font-sans: "Space Grotesk", system-ui, sans-serif;
+  --qr-font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+
+  font-family: var(--qr-font-sans);
   font-synthesis: none;
-  text-rendering: optimizeLegibility
+  text-rendering: optimizeLegibility;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  --color-background: #F2F7FB;
+  --color-surface: #FFFFFF;
+  --color-card: #E6EFF6;
+  --color-border: #C9D6E3;
+  --color-text-primary: #101D30;
+  --color-text-secondary: #4F647A;
+
+  --qr-accent: #178BAB;
+  --qr-accent-secondary: #2FAFCB;
+  --qr-accent-hover: #126F8A;
+  --qr-warning: #9A6700;
+  --qr-success: #1F8F60;
+  --qr-danger: #C4444E;
+  --qr-info: #2F7E96;
+  --qr-disabled: #D7E2EC;
+  --qr-focus: #178BAB;
+  --qr-input: #F8FAFD;
+  --qr-hover: #E6EFF6;
+  --qr-active: #DCEFF6;
+  --qr-overlay: rgba(242, 247, 251, 0.94);
+}
+
+@theme inline {
+  --color-canvas: var(--color-background);
+  --color-panel: var(--color-surface);
+  --color-tile: var(--color-card);
+  --color-line: var(--color-border);
+  --color-ink: var(--color-text-primary);
+  --color-muted: var(--color-text-secondary);
+  --color-accent: var(--qr-accent);
+  --color-accent-secondary: var(--qr-accent-secondary);
+  --color-accent-hover: var(--qr-accent-hover);
+  --color-warning: var(--qr-warning);
+  --color-success: var(--qr-success);
+  --color-danger: var(--qr-danger);
+  --color-info: var(--qr-info);
+  --color-disabled: var(--qr-disabled);
+  --color-focus: var(--qr-focus);
+  --color-input: var(--qr-input);
+  --color-hover: var(--qr-hover);
+  --color-active: var(--qr-active);
+  --color-active-nav: var(--qr-active);
+  --color-overlay: var(--qr-overlay);
+  --font-sans: var(--qr-font-sans);
+  --font-mono: var(--qr-font-mono);
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  background: var(--color-background);
+  color: var(--color-text-primary);
+  font-weight: 500;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+::selection {
+  background: var(--qr-accent);
+  color: var(--color-background);
 }

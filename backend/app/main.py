@@ -1,6 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
 from app.routes.analysis import router as analysis_router
+from app.routes.qr_scanner import router as qr_scanner_router
 
 app = FastAPI(
     title="QRShield API",
@@ -26,6 +28,11 @@ app.include_router(
     tags=["URL Analysis"],
 )
 
+app.include_router(
+    qr_scanner_router,
+    prefix="/api",
+    tags=["QR Scanning"],
+)
 
 @app.get("/")
 def root():

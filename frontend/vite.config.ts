@@ -14,8 +14,8 @@ export default defineConfig({
         name: 'QRShield',
         short_name: 'QRShield',
         description: 'QR code detection and Security Assesment',
-        theme_color: '#0f172a',
-        background_color: '#ffffff',
+        theme_color: '#080F1C',
+        background_color: '#080F1C',
         display: 'standalone',
         start_url: '/',
         icons: [
