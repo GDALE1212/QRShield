@@ -125,7 +125,7 @@ export function ImageUploader({ onScan, isBusy }: ImageUploaderProps) {
         ) : (
           <div className="flex flex-col items-center gap-3">
             <div className="rounded-md bg-tile p-3 text-muted">
-              <UploadIcon className="h-6 w-6" />
+              <UploadIcon className="icon-soft-red h-6 w-6" />
             </div>
             <div>
               <p className="text-sm font-medium text-ink">
@@ -181,7 +181,7 @@ export function ImageUploader({ onScan, isBusy }: ImageUploaderProps) {
           role="alert"
           className="mt-3 flex items-start gap-2 rounded-md border-l-2 border-l-danger bg-input p-3 text-xs text-ink"
         >
-          <AlertIcon className="mt-px h-4 w-4 shrink-0 text-danger" />
+          <AlertIcon className="icon-soft-red mt-px h-4 w-4 shrink-0" />
           <div>
             <p className="font-mono text-[10px] uppercase tracking-widest text-danger">
               Invalid image

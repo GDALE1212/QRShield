@@ -26,7 +26,7 @@ export function CameraScanner({ onFrame }: CameraScannerProps) {
       : status === 'capturing'
         ? 'CAPTURING'
         : status === 'scanning'
-          ? 'LIVE'
+          ? 'READY'
           : status === 'error'
             ? 'ERROR'
             : 'OFFLINE'
@@ -48,7 +48,7 @@ export function CameraScanner({ onFrame }: CameraScannerProps) {
             <span className="absolute right-0 top-0 h-7 w-7 rounded-tr-md border-r-2 border-t-2 border-ink/80" />
             <span className="absolute bottom-0 left-0 h-7 w-7 rounded-bl-md border-b-2 border-l-2 border-ink/80" />
             <span className="absolute bottom-0 right-0 h-7 w-7 rounded-br-md border-b-2 border-r-2 border-ink/80" />
-            {isActive && (
+            {status === 'capturing' && (
               <span className="scanline absolute left-2 right-2 top-2 h-px bg-ink/70" />
             )}
           </div>
@@ -58,11 +58,11 @@ export function CameraScanner({ onFrame }: CameraScannerProps) {
           <div className="absolute inset-0 grid place-items-center bg-overlay p-6 text-center">
             <div>
               <div className="mx-auto grid h-12 w-12 place-items-center rounded-md bg-tile text-muted">
-                <CameraIcon className="h-6 w-6" />
+                <CameraIcon className="icon-soft-red h-6 w-6" />
               </div>
               <p className="mt-3 text-sm text-ink">Camera feed idle</p>
               <p className="mt-1 text-xs text-muted">
-                Start the camera to scan QR codes in real time
+                Preview only — decoding starts when you press Scan frame
               </p>
             </div>
           </div>
@@ -91,7 +91,7 @@ export function CameraScanner({ onFrame }: CameraScannerProps) {
           role="alert"
           className="mt-3 flex items-start gap-2 rounded-md border-l-2 border-l-danger bg-input p-3"
         >
-          <AlertIcon className="mt-px h-4 w-4 shrink-0 text-danger" />
+          <AlertIcon className="icon-soft-red mt-px h-4 w-4 shrink-0" />
           <div>
             <p className="font-mono text-[10px] uppercase tracking-widest text-danger">
               Camera unavailable
@@ -139,8 +139,13 @@ export function CameraScanner({ onFrame }: CameraScannerProps) {
         </button>
       </div>
 
+      <p className="mt-3 text-xs leading-relaxed text-muted">
+        For laptop webcams, hold the QR 15–25 cm away, keep it flat, and avoid
+        screen glare. Press Scan frame once the code looks sharp in the preview.
+      </p>
+
       <p className="mt-3 font-mono text-[10px] uppercase leading-relaxed tracking-wider text-muted">
-        Frames are posted to /api/scan-qr · Camera access requires HTTPS or localhost
+        One frame per click · Posted to /api/scan-frame · Camera access requires HTTPS or localhost
       </p>
     </div>
   )

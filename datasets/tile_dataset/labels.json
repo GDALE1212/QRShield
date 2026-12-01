@@ -1,0 +1,33 @@
+{
+  "expected_payload": "https://example.com/qrshield-test",
+  "image_count": 25,
+  "negative_samples": 0,
+  "bounding_boxes_provided": false,
+  "category_by_prefix": {
+    "00": "original",
+    "01": "rotation",
+    "02": "rotation",
+    "03": "rotation",
+    "04": "rotation",
+    "05": "rotation",
+    "06": "blur",
+    "07": "blur",
+    "08": "blur",
+    "09": "blur",
+    "10": "dark",
+    "11": "dark",
+    "12": "dark",
+    "13": "bright_washed",
+    "14": "resolution",
+    "15": "resolution",
+    "16": "resolution",
+    "17": "resolution",
+    "18": "occlusion",
+    "19": "occlusion",
+    "20": "occlusion",
+    "21": "occlusion",
+    "22": "noise",
+    "23": "noise",
+    "24": "noise"
+  }
+}

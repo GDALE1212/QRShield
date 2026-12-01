@@ -1,26 +1,34 @@
+from __future__ import annotations
 
 from urllib.parse import urlsplit
 
+from app.config import RISK_CONFIG, RiskConfig
 from app.rules.security_rules import analyze_url_rules
 
 
-def analyze_url(url: str) -> dict:
-    url = url.strip()
+INVALID_ANALYSIS = {
+    "status": "inconclusive",
+    "risk_score": 0,
+    "risk_level": "inconclusive",
+    "findings": [],
+    "message": "The submitted URL is invalid or could not be analyzed.",
+    "recommended_action": "Verify the QR source before opening any link.",
+    "normalized_url": None,
+}
 
-    # Basic URL validation
+
+def _validate_url(url: str) -> str | None:
     try:
         parsed = urlsplit(url)
-
-        if (
-            parsed.scheme not in ("http", "https")
-            or not parsed.hostname
-            or any(char.isspace() for char in url)
-        ):
-            raise ValueError("Invalid URL")
-
         hostname = parsed.hostname
 
-        # Accessing port also validates malformed port values.
+        if (
+            parsed.scheme.lower() not in ("http", "https")
+            or not hostname
+            or any(char.isspace() for char in url)
+        ):
+            return None
+
         _ = parsed.port
 
         if (
@@ -28,35 +36,76 @@ def analyze_url(url: str) -> dict:
             or hostname.endswith(".")
             or ".." in hostname
         ):
-            raise ValueError("Invalid hostname")
+            return None
 
     except ValueError:
-        return {
-            "status": "inconclusive",
-            "risk_score": 0,
-            "findings": [],
-            "message": "The submitted URL is invalid or could not be analyzed.",
-        }
+        return None
 
-    findings = analyze_url_rules(url)
+    return url
 
-    score = sum(item["score"] for item in findings)
 
-    if score >= 5:
-        status = "potentially_malicious"
-        message = "Multiple high-risk indicators were detected."
+def _dedupe_findings(findings: list[dict]) -> list[dict]:
+    seen: set[str] = set()
+    unique: list[dict] = []
 
-    elif score >= 2:
-        status = "suspicious"
-        message = "Potentially suspicious URL characteristics were detected."
+    for finding in findings:
+        rule = finding.get("rule")
+        if rule in seen:
+            continue
+        seen.add(rule)
+        unique.append(finding)
 
-    else:
+    return unique
+
+
+def analyze_url(url: str, config: RiskConfig = RISK_CONFIG) -> dict:
+    normalized_url = _validate_url(url.strip())
+
+    if normalized_url is None:
+        return dict(INVALID_ANALYSIS)
+
+    findings = _dedupe_findings(analyze_url_rules(normalized_url, config))
+    score = min(100, sum(int(item["score"]) for item in findings))
+
+    if score <= config.low_risk_max:
         status = "no_known_threat_detected"
-        message = "No significant suspicious indicators were detected by the current rules."
+        risk_level = "low"
+        message = (
+            "No significant suspicious indicators were detected by the current rules."
+        )
+        recommended_action = (
+            "You may open the link, but verify the source before entering any "
+            "sensitive information."
+        )
+    elif score <= config.medium_risk_max:
+        status = "suspicious"
+        risk_level = "medium"
+        message = (
+            "Some heuristic indicators were detected. This is not a confirmed "
+            "maliciousness verdict."
+        )
+        recommended_action = (
+            "Inspect the destination carefully. Do not enter credentials or payment "
+            "details unless you trust the source."
+        )
+    else:
+        status = "potentially_malicious"
+        risk_level = "high"
+        message = (
+            "Multiple heuristic indicators were detected. This is not a confirmed "
+            "maliciousness verdict."
+        )
+        recommended_action = (
+            "Do not open the link or provide sensitive information. Verify it through "
+            "a trusted channel first."
+        )
 
     return {
         "status": status,
         "risk_score": score,
+        "risk_level": risk_level,
         "findings": findings,
         "message": message,
+        "recommended_action": recommended_action,
+        "normalized_url": normalized_url,
     }

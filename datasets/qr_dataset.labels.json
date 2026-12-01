@@ -1,0 +1,7 @@
+{
+  "image": "qr_dataset.png",
+  "expected_count": 25,
+  "expected_payload": "https://example.com/qrshield-test",
+  "decoded_by_default_pipeline": 19,
+  "partially_visible_or_damaged": 6
+}

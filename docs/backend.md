@@ -1,56 +1,67 @@
 # QRShield Backend
 
-FastAPI service that decodes QR codes from images and assesses embedded URLs with a rule-based risk engine. The backend is stateless: every request is handled independently and no data is persisted.
+FastAPI service that decodes QR codes from images and assesses embedded HTTP(S) URLs with QRShield's custom weighted rule engine. The backend is stateless: every request is handled independently and no data is persisted.
 
 - [Tech stack](#tech-stack)
 - [Project structure](#project-structure)
 - [Setup and running](#setup-and-running)
+- [Computer vision pipeline](#computer-vision-pipeline)
+- [QR detection and decoding](#qr-detection-and-decoding)
+- [URL risk assessment](#url-risk-assessment)
 - [Architecture](#architecture)
 - [API reference](#api-reference)
-- [URL analysis engine](#url-analysis-engine)
 - [Configuration](#configuration)
 - [Verification](#verification)
 - [Known limitations](#known-limitations)
 
 ## Tech stack
 
-| Component | Technology | Version (declared) | Role |
-| --- | --- | --- | --- |
-| Language | Python | 3.x (local venv: 3.14) | Application code |
-| Web framework | FastAPI | 0.163.1 | HTTP routing, validation, OpenAPI docs |
-| Validation | Pydantic | 2.14.3 | Request model (`URLRequest`) |
-| ASGI server | Uvicorn | 0.54.0 | Local/dev serving |
-| Computer vision | OpenCV (`cv2`) | 5.0.0.93 | QR detection and decoding |
-| Numerics | NumPy | 2.5.5 | Image byte buffer conversion |
-| Multipart uploads | `python-multipart` | unpinned | Required by FastAPI `UploadFile` |
-| CORS | `CORSMiddleware` | Starlette 1.10.0 | Browser access from the Vite dev server |
+| Component | Technology | Role |
+| --- | --- | --- |
+| Language | Python 3 | Application code |
+| Web framework | FastAPI | HTTP routing, validation, OpenAPI docs |
+| Validation | Pydantic v2 | Request model (`URLRequest`) |
+| ASGI server | Uvicorn | Local/dev serving |
+| Numerics | NumPy | Image byte buffer conversion |
+| Computer vision | OpenCV (`cv2`) | CLAHE, Gaussian blur, Otsu, QR detection/decoding |
+| Fallback decoder | ZXing-C++ Python bindings (`zxingcpp`) | QR decoding fallback |
+| Multipart uploads | `python-multipart` | Required by FastAPI `UploadFile` |
+| Tests | Python `unittest` | Backend automated checks |
 
-`requirements.txt` also lists `pandas`, `httpx`, `python-dotenv`, and `opentelemetry-api`; they are installed but not used by the application code. The file is encoded as UTF-16 LE with a BOM, so use an encoding-aware editor if you modify it.
+OpenCV and ZXing-C++ are third-party libraries. The weighted URL risk assessment in `app/services/url_analyzer.py` and `app/rules/security_rules.py` is QRShield's custom-developed algorithm. No machine learning or deep learning is used.
 
-There is no `pyproject.toml`, no database layer, no ORM, no authentication, and no test suite.
+`requirements.txt` is encoded as UTF-16 LE with a BOM; use an encoding-aware editor if modifying it.
 
 ## Project structure
 
 ```text
 backend/
-├── requirements.txt          Runtime dependencies
-└── app/
-    ├── main.py               FastAPI app, CORS, router registration, health endpoints
-    ├── routes/
-    │   ├── analysis.py       POST /api/analyze-url
-    │   └── qr_scanner.py     POST /api/scan-qr, POST /api/scan-frame
-    ├── services/
-    │   ├── qr_decoder.py     Image bytes -> decoded QR string
-    │   └── url_analyzer.py   URL validation + scoring orchestration
-    └── rules/
-        └── security_rules.py  Seven heuristic URL rules
+├── requirements.txt
+├── app/
+│   ├── main.py                    FastAPI app, CORS, router registration
+│   ├── config.py                  CV and risk configuration from environment
+│   ├── routes/
+│   │   ├── analysis.py            POST /api/analyze-url
+│   │   └── qr_scanner.py          POST /api/scan-qr, POST /api/scan-frame
+│   ├── services/
+│   │   ├── content_classifier.py  URL/text payload classification
+│   │   ├── image_preprocessor.py  CLAHE, Gaussian blur, Otsu candidates
+│   │   ├── qr_decoder.py          OpenCV + ZXing-C++ decode orchestration
+│   │   └── url_analyzer.py        Weighted scoring orchestration
+│   └── rules/
+│       └── security_rules.py      Heuristic URL indicators
+└── tests/
+    ├── admin_scan.py              Admin sample generator and result recorder
+    ├── qr_samples.py              Synthetic QR image helpers
+    ├── test_image_preprocessor.py
+    ├── test_qr_decoder.py
+    ├── test_scan_workflow.py
+    └── test_url_analyzer.py
 ```
 
-The `app/` directories are implicit namespace packages; there are no `__init__.py` files.
+The `app/` and `tests/` directories are implicit namespace packages; there are no `__init__.py` files under `app/`.
 
 ## Setup and running
-
-From the repository root (PowerShell):
 
 ```powershell
 cd backend
@@ -59,52 +70,157 @@ venv\Scripts\python.exe -m pip install -r requirements.txt
 venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-If a virtual environment already exists, skip creation and start with the last command. The existing `venv/` is gitignored.
-
-Interactive API documentation is generated by FastAPI:
+Interactive API documentation:
 
 - Swagger UI: <http://127.0.0.1:8000/docs>
 - OpenAPI JSON: <http://127.0.0.1:8000/openapi.json>
 
-`python-multipart` must be installed for the multipart upload endpoints to work. Note that `requirements.txt` declares both `opencv-python` (in the pinned block) and `opencv-python-headless`; avoid installing both OpenCV distributions in one environment.
+`python-multipart` and `zxing-cpp` must be installed for upload endpoints and fallback decoding. Avoid installing both `opencv-python` and `opencv-python-headless` in one environment; use the distribution that matches your deployment.
+
+## Computer vision pipeline
+
+```text
+Uploaded image bytes (max 5 MB)
+        |
+        v
+cv2.imdecode -> BGR image
+        |
+        v
+Candidate generator (lazy, in order):
+  1. original
+  2. grayscale
+  3. CLAHE on grayscale
+  4. Gaussian blur on grayscale
+  5. Otsu threshold on CLAHE grayscale
+  6. adaptive threshold on grayscale
+  7. upscaled grayscale
+  8. center crop 80% + adaptive variant
+  9. center crop 60% + adaptive variant
+         |
+         v
+For each candidate:
+  OpenCV QRCodeDetector.detectMulti() -> decode() / decodeCurved()
+  ZXing-C++ on the same candidate (every time, not only after OpenCV detection)
+
+        |
+        v
+Stop at first decoded payload; record attempts and metadata
+        |
+        v
+Classify payload as url / text / other_uri / empty
+        |
+        v
+Run weighted URL analysis only for HTTP(S) URLs
+```
+
+### Image enhancement details
+
+| Technique | Implementation | Purpose | Defaults |
+| --- | --- | --- | --- |
+| CLAHE | `cv2.createCLAHE(...).apply(grayscale)` | Improve local contrast in uneven lighting | clip limit `2.0`, tile grid `8x8` |
+| Gaussian blur | `cv2.GaussianBlur(grayscale, kernel, 0)` | Reduce noise that interferes with detection | `3x3` kernel |
+| Otsu thresholding | `cv2.threshold(clahe, 0, 255, THRESH_BINARY + THRESH_OTSU)` | Produce a binary QR image automatically | applied to CLAHE output |
+| Adaptive thresholding | `cv2.adaptiveThreshold(gray, 255, ADAPTIVE_THRESH_GAUSSIAN_C, ...)` | Handle uneven laptop-webcam lighting where Otsu fails | block `31`, constant `5` |
+| Upscaled grayscale | `cv2.resize(gray, fx, fy, INTER_CUBIC)` | Give small QR codes more pixels | up to `2x`, max dimension `1600` |
+| Center crops | crop central 80% / 60%, enlarge, then adaptive threshold | Remove background and enlarge codes aligned inside the reticle | up to `2.5x`, max dimension `2000` |
+
+Candidates are generated lazily and attempted in order. The original image is always attempted first. Transformations are not applied indiscriminately to decide the final result: decoding stops at the first successful attempt, and preprocessing is reported in the response. If no earlier candidate succeeds, the pipeline tries the remaining candidates. This design preserves original-image decoding and makes it possible to see which variant worked.
+
+There is no claim that a transformation improves detection unless an actual test run shows it. See [testing guide](../docs/testing.md#5-recorded-local-run).
+
+## QR detection and decoding
+
+### Primary: OpenCV
+
+`decode_qr_image()` in `app/services/qr_decoder.py`:
+
+1. Converts uploaded bytes into a BGR image with `cv2.imdecode`.
+2. Uses `cv2.QRCodeDetector.detectMulti()` to find QR quadrangles.
+3. Uses `decode()` for each detected quadrangle, then `decodeCurved()` if needed.
+4. Supports multiple QR codes by collecting every non-empty decoded value.
+5. Records corner coordinates from the successful quadrangle when available.
+6. Distinguishes detection failure (`detected: false`) from decoding failure (`detected: true`, `decoded: false`).
+
+### Fallback: ZXing-C++
+
+ZXing-C++ is invoked on **every** candidate, including the original image, right after the OpenCV attempt. This matters for laptop webcam frames because OpenCV often fails to find the QR quadrangle while ZXing-C++ can still decode the same pixels.
+
+The decoder records `engine: "zxing-cpp"` only when ZXing-C++ actually returns non-empty text. No value is fabricated. If `zxingcpp` is not installed, the fallback is skipped and the attempt list records `available: false`.
+
+### Decode result metadata
+
+`QrDecodeResult` carries:
+
+- `detected`, `decoded`, `content`
+- `engine` (`opencv`, `zxing-cpp`, or `null`)
+- `detected_by`
+- `preprocessing` (`original`, `gray`, `clahe`, `gaussian_blur`, `otsu`, `adaptive_threshold`, `upscaled_gray`, `center_crop_80`, `center_crop_80_adaptive`, `center_crop_60`, `center_crop_60_adaptive`, or `null`)
+- `corner_points`
+- `detected_count`, `decoded_values`
+- `attempts` (per-candidate decoder outcomes)
+- `processing_time_ms`, `message`
+
+## URL risk assessment
+
+`classify_content()` classifies decoded payloads as `url`, `text`, `other_uri`, or `empty`. Only HTTP(S) URLs are sent to `analyze_url()`. Non-URL content returns `analysis: null` and an appropriate message.
+
+This is a local heuristic assessment. The URL is never fetched, executed, or checked against a threat feed. Results are explanations of indicators, not confirmed maliciousness verdicts.
+
+### Scoring formula
+
+```text
+R = min(100, Σ(wᵢ × xᵢ))
+```
+
+- `R` is the overall risk score.
+- `wᵢ` is the configured weight for indicator `i`.
+- `xᵢ` is `1` when the indicator triggered, otherwise `0`.
+- Duplicate indicator IDs are removed before summing.
+
+### Classification thresholds
+
+| Risk score | `risk_level` | `status` returned to frontend |
+| --- | --- | --- |
+| 0–24 | `low` | `no_known_threat_detected` |
+| 25–49 | `medium` | `suspicious` |
+| 50–100 | `high` | `potentially_malicious` |
+| Invalid input | `inconclusive` | `inconclusive` |
+
+HTTPS alone does not reduce risk, and HTTP alone is only a low-weight indicator. A single HTTP URL is not classified as malicious.
+
+### Indicators and initial weights
+
+| Rule | Severity | Weight | Trigger |
+| --- | --- | ---: | --- |
+| `excessive_url_length` | low | 10 | URL longer than 120 characters |
+| `ip_based_url` | high | 45 | Hostname parses as IPv4/IPv6 address |
+| `suspicious_keywords` | medium | 25 | Phishing keyword found with non-alphanumeric boundaries |
+| `excessive_subdomains` | medium | 25 | Hostname has more than 4 labels |
+| `embedded_credentials` | high | 45 | URL contains username/password |
+| `excessive_encoding` | medium | 15 | More than 3 `%XX` sequences |
+| `unencrypted_connection` | low | 5 | Scheme is `http` |
+| `known_url_shortener` | medium | 25 | Host is a known shortening service |
+| `suspicious_tld` | medium | 25 | TLD is in the configured high-abuse list |
+| `suspicious_domain_structure` | medium | 25 | Punycode, heavy hyphenation, or leading hyphen label |
+| `misleading_url_structure` | medium | 25 | Path/query embeds another URL-like destination or `@` |
+| `double_encoding` | medium | 20 | Contains `%25XX` sequence |
+
+These are initial heuristic values that require testing and calibration. Weights and thresholds are configurable; see [Configuration](#configuration).
+
+Each finding contains `rule`, `severity`, `description`, and `score`. The keyword rule also includes `matched_keywords`. Analysis responses include `risk_score`, `risk_level`, `findings`, `message`, `recommended_action`, and `normalized_url`.
 
 ## Architecture
 
-```text
-POST /api/scan-qr (image bytes, max 5 MB)
-        |
-        v
-read_image() ------------> 400 empty / 413 too large
-        |
-        v
-decode_qr_image() -------> ValueError -> 400/404
-  np.frombuffer -> cv2.imdecode -> cv2.QRCodeDetector.detectAndDecode()
-        |
-        v
-process_qr_content()
-  decoded? -> urlsplit() -> is HTTP(S)?
-        |                       |
-        | no                    | yes
-        v                       v
-  no-QR response        analyze_url() -> analyze_url_rules()
-                               -> status, risk_score, findings, message
-        |                       |
-        +--------> JSON response <
-```
-
-Layers:
-
 - **Routes** (`app/routes`) handle transport concerns: multipart reads, size limits, HTTP errors, and the `URLRequest` body model.
-- **Services** (`app/services`) contain reusable logic: image decoding and URL validation/scoring.
-- **Rules** (`app/rules`) hold the pure heuristic functions and keyword list.
+- **Services** (`app/services`) contain reusable logic: image decoding, content classification, and URL validation/scoring.
+- **Rules** (`app/rules`) hold the pure URL heuristic functions and keyword list.
+- **Config** (`app/config.py`) holds CV defaults, rule weights, thresholds, shortener domains, and suspicious TLDs.
 
-All responses are plain dictionaries; no Pydantic response models are declared, so OpenAPI does not describe response shapes.
+Responses are plain dictionaries; no Pydantic response models are declared, so OpenAPI does not describe response shapes.
 
 ## API reference
 
 ### `GET /`
-
-Liveness response.
 
 ```json
 { "message": "QRShield API is running", "status": "online" }
@@ -118,149 +234,126 @@ Liveness response.
 
 ### `POST /api/scan-qr`
 
-Upload an image, decode a QR code, and analyze the URL if the payload is HTTP(S).
+Upload an image, decode it, and analyze the payload if it is HTTP(S).
 
 - Content type: `multipart/form-data`
 - Field: `file` (required)
-- Accepted formats: those decodable by OpenCV (PNG, JPEG, WEBP, BMP, TIFF, etc.)
-- Size limit: 5 MB (`MAX_IMAGE_SIZE` in `backend/app/routes/qr_scanner.py`)
+- Size limit: 5 MB by default
 
-QR detected, HTTP(S) payload:
+Decoded URL response (abridged):
 
 ```json
 {
+  "success": true,
   "succes": true,
+  "detected": true,
+  "decoded": true,
   "decoded_data": "https://example.com/verify?user=test",
+  "content": "https://example.com/verify?user=test",
+  "content_type": "url",
   "is_url": true,
   "analysis": {
     "status": "suspicious",
-    "risk_score": 2,
+    "risk_score": 25,
+    "risk_level": "medium",
     "findings": [],
-    "message": "Potentially suspicious URL characteristics were detected."
+    "message": "Some heuristic indicators were detected...",
+    "recommended_action": "Inspect the destination carefully...",
+    "normalized_url": "https://example.com/verify?user=test"
   },
+  "engine": "zxing-cpp",
+  "preprocessing": "original",
+  "detected_by": "zxing-cpp",
+  "corner_points": [],
+  "codes_detected": 1,
+  "decoded_values": [],
+  "attempts": [],
+  "filename": "sample.png",
+  "processing_time_ms": 41.65,
   "message": "QR code decoded and URL analyzed."
 }
 ```
 
-QR detected, non-URL payload: same shape with `"is_url": false` and `"analysis": null`.
-
-No QR detected:
-
-```json
-{
-  "success": false,
-  "decoded_data": null,
-  "is_url": false,
-  "analyis": null,
-  "message": "No QR code was detected in the image."
-}
-```
-
-> The `succes` and `analyis` keys are spelling errors in the current implementation. They are documented here because clients must read them; the frontend normalizer already accepts both spellings. See [Known limitations](#known-limitations).
+No QR, detected-but-undecodable, and non-URL responses use the same keys with `success: false`, `decoded: false`, `content: null`, and `analysis: null` as appropriate. The legacy keys `succes` and `analyis` are retained for the existing frontend normalizer.
 
 Error responses:
 
 | Status | Cause |
 | --- | --- |
-| 400 | Empty upload, or invalid image bytes (`decode_qr_image` raised `ValueError`) |
-| 413 | Payload larger than 5 MB |
+| 400 | Empty upload, invalid image bytes, or other decoder `ValueError` |
+| 413 | Payload larger than the configured image size limit |
 
 ### `POST /api/scan-frame`
 
-Same request and response shape as `/api/scan-qr`, intended for individual live camera frames. Invalid image bytes produce HTTP 400 here (instead of 404). This endpoint is currently **not called by the frontend**: camera frames are posted to `/api/scan-qr`.
+Same request and response shape as `/api/scan-qr`, intended for individual camera frames. The frontend posts manual camera captures here and uses `/api/scan-qr` for uploaded images.
 
 ### `POST /api/analyze-url`
 
-Analyze a URL directly, without an image.
-
-Request body:
+Request:
 
 ```json
-{ "url": "https://example.com/login" }
+{ "url": "http://192.168.1.10/verify" }
 ```
 
-`URLRequest.url` is a string constrained to 1–2048 characters. Response:
-
-```json
-{
-  "status": "no_known_threat_detected",
-  "risk_score": 0,
-  "findings": [],
-  "message": "No significant suspicious indicators were detected by the current rules."
-}
-```
-
-Validation rejects a missing scheme, a non-HTTP(S) scheme, a missing hostname, whitespace, malformed ports, and malformed hostnames (leading/trailing dots or `..`). Invalid URLs return an `inconclusive` result with score `0` and no findings.
+Response fields match the `analysis` object above. Invalid URLs return an `inconclusive` analysis with score `0`.
 
 ### Example requests
 
 ```powershell
-# Health check
 curl.exe http://127.0.0.1:8000/health
 
-# Decode an image
 curl.exe -X POST http://127.0.0.1:8000/api/scan-qr `
   -F "file=@C:\path\to\qr.png"
 
-# Analyze a URL directly
 curl.exe -X POST http://127.0.0.1:8000/api/analyze-url `
   -H "Content-Type: application/json" `
   -d '{"url":"http://192.168.1.10/verify"}'
 ```
 
-## URL analysis engine
-
-`analyze_url()` validates the URL, runs all seven rules, sums their scores, and maps the total to a verdict:
-
-| Total score | Status | Message |
-| --- | --- | --- |
-| >= 5 | `potentially_malicious` | Multiple high-risk indicators were detected. |
-| 2–4 | `suspicious` | Potentially suspicious URL characteristics were detected. |
-| 0–1 | `no_known_threat_detected` | No significant suspicious indicators were detected by the current rules. |
-| invalid URL | `inconclusive` | The submitted URL is invalid or could not be analyzed. |
-
-Rules in `backend/app/rules/security_rules.py`:
-
-| Rule | Severity | Score | Trigger |
-| --- | --- | --- | --- |
-| `excessive_url_length` | low | 1 | URL longer than 120 characters |
-| `ip_based_url` | high | 3 | Hostname parses as an IPv4/IPv6 address |
-| `suspicious_keywords` | medium | 2 | A keyword from the list appears with non-alphanumeric boundaries (case-insensitive) |
-| `excessive_subdomains` | medium | 1 | Hostname has more than 4 dot-separated labels |
-| `embedded_credentials` | high | 3 | URL contains a username or password component |
-| `excessive_encoding` | medium | 1 | More than 3 `%XX` sequences |
-| `unencrypted_connection` | low | 1 | Scheme is `http` |
-
-Suspicious keywords: `login`, `verify`, `account`, `password`, `banking`, `secure`, `update`, `signin`, `wallet`, `payment`.
-
-Each finding contains `rule`, `severity`, `description`, and `score`; the keyword rule also includes `matched_keywords`. Maximum attainable score is **12**. Adding or changing a rule only requires editing `security_rules.py`; `analyze_url()` picks it up automatically through `analyze_url_rules()`.
-
 ## Configuration
 
-| Setting | Source | Value |
+| Environment variable | Default | Purpose |
 | --- | --- | --- |
-| API title / version | `app/main.py` | `QRShield API`, `1.0.0` |
-| Allowed CORS origins | `app/main.py` | `http://localhost:5173`, `http://127.0.0.1:5173` |
-| CORS methods / headers | `app/main.py` | All (`*`), credentials allowed |
-| Upload size limit | `app/routes/qr_scanner.py` | 5 MB |
-| Frontend API base URL | `VITE_API_BASE_URL` (frontend only) | defaults to `http://127.0.0.1:8000` |
+| `QRSHIELD_CLAHE_CLIP_LIMIT` | `2.0` | CLAHE contrast limit |
+| `QRSHIELD_CLAHE_TILE_ROWS` | `8` | CLAHE tile grid rows |
+| `QRSHIELD_CLAHE_TILE_COLS` | `8` | CLAHE tile grid columns |
+| `QRSHIELD_GAUSSIAN_KERNEL` | `3` | Odd blur kernel size |
+| `QRSHIELD_MAX_IMAGE_SIZE_BYTES` | `5242880` | Upload limit |
+| `QRSHIELD_LOW_RISK_MAX` | `24` | Upper bound of low risk |
+| `QRSHIELD_MEDIUM_RISK_MAX` | `49` | Upper bound of medium risk |
+| `QRSHIELD_WEIGHT_<RULE_UPPER>` | See table | Override one indicator weight |
+| `QRSHIELD_CORS_ORIGINS` | localhost/127.0.0.1/`[::1]` on 5173 and 4173 | Comma-separated allowed browser origins |
 
-The backend reads no environment variables. To expose the app to other origins, update `allow_origins` in `backend/app/main.py`.
+Examples:
+
+```text
+QRSHIELD_WEIGHT_IP_BASED_URL=50
+QRSHIELD_LOW_RISK_MAX=20
+QRSHIELD_MEDIUM_RISK_MAX=45
+QRSHIELD_GAUSSIAN_KERNEL=5
+```
+
+Invalid numeric values fall back to defaults. Weights are clamped to `0..100`; tile rows/columns to `1..64`; blur kernel to an odd value from `3..31`. If `QRSHIELD_MEDIUM_RISK_MAX` is less than or equal to the low threshold, it is raised to `low + 1`.
+
+CORS origins come from `CORS_ORIGINS` in `app/config.py`. Defaults cover `http://localhost:5173`, `http://127.0.0.1:5173`, `http://[::1]:5173`, and the same hosts on preview port 4173. Set `QRSHIELD_CORS_ORIGINS` to a comma-separated list to replace the defaults.
 
 ## Verification
 
-There are no automated tests. Verify a change by:
+Run automated checks:
 
-1. Starting the server with `--reload`.
-2. Opening <http://127.0.0.1:8000/docs> and executing each endpoint.
-3. Checking the health endpoints and the example `curl` commands above.
-4. Running the frontend checks (`npm run lint`, `npm run build`) to catch contract drift.
+```powershell
+cd backend
+venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+See [docs/testing.md](../docs/testing.md) for the admin guide covering the six QR image categories, unreadable QR codes, invalid images, URL cases, and how to save actual results.
 
 ## Known limitations
 
-- **Response key typos:** the success payload uses `succes` and the no-QR payload uses `analyis`. Clients should tolerate both spellings.
-- **Invalid error kwargs:** the 413 branch of `read_image()` passes `detai=` and the 404 branch of `scan_qr_image()` passes `details=` to `HTTPException` instead of `detail=`. Those paths raise `TypeError` instead of returning the intended JSON error. `POST /api/scan-frame` uses `detail=` correctly.
-- **No metadata fields:** decoded-engine name, preprocessing method, filename, and processing time are not returned. The frontend displays `Not reported` for these fields.
-- **OpenCV only:** there is no ZXing-C++ integration and no preprocessing variants, despite UI copy in the frontend About section.
-- **Heuristic-only assessment:** the rule engine never fetches or executes the decoded URL. It cannot detect compromised legitimate domains, and legitimate security-related URLs may be flagged.
-- **No persistence, auth, or rate limiting:** all state is per request; the service is intended for local/trusted use. CORS origins are hardcoded for the Vite dev server.
+- The rule engine never fetches the decoded URL. It cannot detect compromised legitimate domains and may flag legitimate security-related URLs.
+- Shortener domains, suspicious TLDs, and keywords are local lists; they are not a live threat intelligence feed.
+- Heuristic outputs are not confirmed maliciousness verdicts and require calibration with real deployment data.
+- OpenCV detected but did not decode the deterministic generated QR samples in the recorded local run; ZXing-C++ decoded them. This is one observed result, not a general performance claim.
+- CLAHE, Gaussian blur, and Otsu candidates were exercised in tests, but the recorded synthetic run did not demonstrate an improvement from them.
+- No machine learning, deep learning, database, authentication, or rate limiting is used. The service is intended for local/trusted use.
+- Response keys retain the legacy `succes`/`analyis` spellings for frontend compatibility.

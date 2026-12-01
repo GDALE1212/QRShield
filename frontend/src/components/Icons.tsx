@@ -16,33 +16,30 @@ const baseProps = {
 export function QrMarkIcon(props: IconProps) {
   return (
     <svg {...baseProps} {...props}>
-      <rect x="3.5" y="3.5" width="6" height="6" rx="1" />
+      <rect x="3.5" y="3.5" width="6" height="6" />
       <rect
         x="5.5"
         y="5.5"
         width="2"
         height="2"
-        rx="0.4"
         fill="currentColor"
         stroke="none"
       />
-      <rect x="14.5" y="3.5" width="6" height="6" rx="1" />
+      <rect x="14.5" y="3.5" width="6" height="6" />
       <rect
         x="16.5"
         y="5.5"
         width="2"
         height="2"
-        rx="0.4"
         fill="currentColor"
         stroke="none"
       />
-      <rect x="3.5" y="14.5" width="6" height="6" rx="1" />
+      <rect x="3.5" y="14.5" width="6" height="6" />
       <rect
         x="5.5"
         y="16.5"
         width="2"
         height="2"
-        rx="0.4"
         fill="currentColor"
         stroke="none"
       />
@@ -51,7 +48,6 @@ export function QrMarkIcon(props: IconProps) {
         y="14.5"
         width="2"
         height="2"
-        rx="0.4"
         fill="currentColor"
         stroke="none"
       />
@@ -60,7 +56,6 @@ export function QrMarkIcon(props: IconProps) {
         y="14.5"
         width="2"
         height="2"
-        rx="0.4"
         fill="currentColor"
         stroke="none"
       />
@@ -69,7 +64,6 @@ export function QrMarkIcon(props: IconProps) {
         y="18.5"
         width="2"
         height="2"
-        rx="0.4"
         fill="currentColor"
         stroke="none"
       />

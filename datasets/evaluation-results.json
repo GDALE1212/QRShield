@@ -1,0 +1,776 @@
+{
+  "dataset": {
+    "file_count": 31,
+    "files": [
+      {
+        "path": "evaluation-results.json",
+        "bytes": 19793
+      },
+      {
+        "path": "EVALUATION.md",
+        "bytes": 6538
+      },
+      {
+        "path": "qr_dataset.labels.json",
+        "bytes": 189
+      },
+      {
+        "path": "qr_dataset.png",
+        "bytes": 592373
+      },
+      {
+        "path": "shd",
+        "bytes": 0
+      },
+      {
+        "path": "tile_dataset/00_original.png",
+        "bytes": 14050
+      },
+      {
+        "path": "tile_dataset/01_rotation_15deg.png",
+        "bytes": 27498
+      },
+      {
+        "path": "tile_dataset/02_rotation_30deg.png",
+        "bytes": 27976
+      },
+      {
+        "path": "tile_dataset/03_rotation_45deg.png",
+        "bytes": 26393
+      },
+      {
+        "path": "tile_dataset/04_rotation_90deg.png",
+        "bytes": 15379
+      },
+      {
+        "path": "tile_dataset/05_rotation_180deg.png",
+        "bytes": 15083
+      },
+      {
+        "path": "tile_dataset/06_blur_k5.png",
+        "bytes": 20108
+      },
+      {
+        "path": "tile_dataset/07_blur_k11.png",
+        "bytes": 23294
+      },
+      {
+        "path": "tile_dataset/08_blur_k21.png",
+        "bytes": 23646
+      },
+      {
+        "path": "tile_dataset/09_blur_k31.png",
+        "bytes": 21912
+      },
+      {
+        "path": "tile_dataset/10_dark_0.5.png",
+        "bytes": 12337
+      },
+      {
+        "path": "tile_dataset/11_dark_0.25.png",
+        "bytes": 9848
+      },
+      {
+        "path": "tile_dataset/12_dark_0.12.png",
+        "bytes": 7912
+      },
+      {
+        "path": "tile_dataset/13_bright_washed.png",
+        "bytes": 11438
+      },
+      {
+        "path": "tile_dataset/14_resolution_200px.png",
+        "bytes": 17145
+      },
+      {
+        "path": "tile_dataset/15_resolution_100px.png",
+        "bytes": 19351
+      },
+      {
+        "path": "tile_dataset/16_resolution_60px.png",
+        "bytes": 21410
+      },
+      {
+        "path": "tile_dataset/17_resolution_40px.png",
+        "bytes": 17014
+      },
+      {
+        "path": "tile_dataset/18_occlusion_5pct.png",
+        "bytes": 14631
+      },
+      {
+        "path": "tile_dataset/19_occlusion_10pct.png",
+        "bytes": 14167
+      },
+      {
+        "path": "tile_dataset/20_occlusion_20pct.png",
+        "bytes": 12029
+      },
+      {
+        "path": "tile_dataset/21_occlusion_30pct.png",
+        "bytes": 10219
+      },
+      {
+        "path": "tile_dataset/22_noise_sigma25.png",
+        "bytes": 37320
+      },
+      {
+        "path": "tile_dataset/23_noise_sigma50.png",
+        "bytes": 41633
+      },
+      {
+        "path": "tile_dataset/24_noise_sigma80.png",
+        "bytes": 44922
+      },
+      {
+        "path": "tile_dataset/labels.json",
+        "bytes": 704
+      }
+    ]
+  },
+  "synthetic_images": {
+    "detection": {
+      "confusion_matrix": {
+        "tp": 6,
+        "fp": 0,
+        "tn": 1,
+        "fn": 0
+      },
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "specificity": 1.0,
+      "f1": 1.0,
+      "support": 7
+    },
+    "payload_decoding": {
+      "confusion_matrix": {
+        "tp": 5,
+        "fp": 0,
+        "tn": 1,
+        "fn": 1
+      },
+      "accuracy": 0.8571,
+      "precision": 1.0,
+      "recall": 0.8333,
+      "specificity": 1.0,
+      "f1": 0.9091,
+      "support": 7
+    },
+    "localization_iou": {
+      "mean": 0.9932,
+      "min": 0.9848,
+      "max": 1.0,
+      "support": 6,
+      "by_category": {
+        "clean": 0.9914,
+        "distorted": 0.9848,
+        "blurred": 0.9914,
+        "occluded": 1.0,
+        "low_light": 0.9914,
+        "real_world": 1.0
+      }
+    },
+    "cases": [
+      {
+        "category": "clean",
+        "expected_qr": true,
+        "detected": true,
+        "decoded": true,
+        "payload_match": true,
+        "engine": "zxing-cpp",
+        "preprocessing": "original",
+        "iou": 0.9914
+      },
+      {
+        "category": "distorted",
+        "expected_qr": true,
+        "detected": true,
+        "decoded": true,
+        "payload_match": true,
+        "engine": "zxing-cpp",
+        "preprocessing": "original",
+        "iou": 0.9848
+      },
+      {
+        "category": "blurred",
+        "expected_qr": true,
+        "detected": true,
+        "decoded": true,
+        "payload_match": true,
+        "engine": "zxing-cpp",
+        "preprocessing": "original",
+        "iou": 0.9914
+      },
+      {
+        "category": "occluded",
+        "expected_qr": true,
+        "detected": true,
+        "decoded": false,
+        "payload_match": false,
+        "engine": null,
+        "preprocessing": "original",
+        "iou": 1.0
+      },
+      {
+        "category": "low_light",
+        "expected_qr": true,
+        "detected": true,
+        "decoded": true,
+        "payload_match": true,
+        "engine": "zxing-cpp",
+        "preprocessing": "original",
+        "iou": 0.9914
+      },
+      {
+        "category": "real_world",
+        "expected_qr": true,
+        "detected": true,
+        "decoded": true,
+        "payload_match": true,
+        "engine": "zxing-cpp",
+        "preprocessing": "original",
+        "iou": 1.0
+      },
+      {
+        "category": "unreadable",
+        "expected_qr": false,
+        "detected": false,
+        "decoded": false,
+        "payload_match": false,
+        "engine": null,
+        "preprocessing": null,
+        "iou": null
+      }
+    ]
+  },
+  "existing_multi_code_image": {
+    "image": "C:/Users/Margiedale Morada/dev/QRShield/datasets/qr_dataset.png",
+    "expected_count": 25,
+    "detected_count": 19,
+    "missed_count": 6,
+    "count_accuracy": 0.76,
+    "count_recall": 0.76,
+    "decoded_count": 19,
+    "exact_payload_matches": 19,
+    "payload_precision": 1.0,
+    "payload_recall": 0.76,
+    "payload_f1": 0.8636,
+    "all_decoded_payloads_match": true,
+    "engine": "zxing-cpp"
+  },
+  "tile_dataset": {
+    "directory": "C:/Users/Margiedale Morada/dev/QRShield/datasets/tile_dataset",
+    "image_count": 25,
+    "declared_image_count": 25,
+    "count_matches_label": true,
+    "expected_payload": "https://example.com/qrshield-test",
+    "negative_samples": 0,
+    "bounding_boxes_provided": false,
+    "iou_reported": false,
+    "detection": {
+      "confusion_matrix": {
+        "tp": 24,
+        "fp": 0,
+        "tn": 0,
+        "fn": 1
+      },
+      "accuracy": 0.96,
+      "precision": 1.0,
+      "recall": 0.96,
+      "specificity": null,
+      "f1": 0.9796,
+      "support": 25
+    },
+    "payload_decoding": {
+      "confusion_matrix": {
+        "tp": 21,
+        "fp": 0,
+        "tn": 0,
+        "fn": 4
+      },
+      "accuracy": 0.84,
+      "precision": 1.0,
+      "recall": 0.84,
+      "specificity": null,
+      "f1": 0.913,
+      "support": 25
+    },
+    "by_category": {
+      "original": {
+        "images": 1,
+        "detected": 1,
+        "decoded": 1
+      },
+      "rotation": {
+        "images": 5,
+        "detected": 5,
+        "decoded": 5
+      },
+      "blur": {
+        "images": 4,
+        "detected": 4,
+        "decoded": 4
+      },
+      "dark": {
+        "images": 3,
+        "detected": 3,
+        "decoded": 3
+      },
+      "bright_washed": {
+        "images": 1,
+        "detected": 1,
+        "decoded": 1
+      },
+      "resolution": {
+        "images": 4,
+        "detected": 3,
+        "decoded": 3
+      },
+      "occlusion": {
+        "images": 4,
+        "detected": 4,
+        "decoded": 1
+      },
+      "noise": {
+        "images": 3,
+        "detected": 3,
+        "decoded": 3
+      }
+    },
+    "final_preprocessing_counts": {
+      "original": 20,
+      "gaussian_blur": 1,
+      "otsu": 3,
+      "none": 1
+    },
+    "cases": [
+      {
+        "image": "00_original.png",
+        "category": "original",
+        "size": "190x176",
+        "detected": true,
+        "decoded": true,
+        "payload_match": true,
+        "content": "https://example.com/qrshield-test",
+        "engine": "zxing-cpp",
+        "preprocessing": "original"
+      },
+      {
+        "image": "01_rotation_15deg.png",
+        "category": "rotation",
+        "size": "189x176",
+        "detected": true,
+        "decoded": true,
+        "payload_match": true,
+        "content": "https://example.com/qrshield-test",
+        "engine": "zxing-cpp",
+        "preprocessing": "original"
+      },
+      {
+        "image": "02_rotation_30deg.png",
+        "category": "rotation",
+        "size": "189x176",
+        "detected": true,
+        "decoded": true,
+        "payload_match": true,
+        "content": "https://example.com/qrshield-test",
+        "engine": "zxing-cpp",
+        "preprocessing": "original"
+      },
+      {
+        "image": "03_rotation_45deg.png",
+        "category": "rotation",
+        "size": "190x176",
+        "detected": true,
+        "decoded": true,
+        "payload_match": true,
+        "content": "https://example.com/qrshield-test",
+        "engine": "zxing-cpp",
+        "preprocessing": "original"
+      },
+      {
+        "image": "04_rotation_90deg.png",
+        "category": "rotation",
+        "size": "190x176",
+        "detected": true,
+        "decoded": true,
+        "payload_match": true,
+        "content": "https://example.com/qrshield-test",
+        "engine": "zxing-cpp",
+        "preprocessing": "original"
+      },
+      {
+        "image": "05_rotation_180deg.png",
+        "category": "rotation",
+        "size": "189x176",
+        "detected": true,
+        "decoded": true,
+        "payload_match": true,
+        "content": "https://example.com/qrshield-test",
+        "engine": "zxing-cpp",
+        "preprocessing": "original"
+      },
+      {
+        "image": "06_blur_k5.png",
+        "category": "blur",
+        "size": "190x177",
+        "detected": true,
+        "decoded": true,
+        "payload_match": true,
+        "content": "https://example.com/qrshield-test",
+        "engine": "zxing-cpp",
+        "preprocessing": "original"
+      },
+      {
+        "image": "07_blur_k11.png",
+        "category": "blur",
+        "size": "189x177",
+        "detected": true,
+        "decoded": true,
+        "payload_match": true,
+        "content": "https://example.com/qrshield-test",
+        "engine": "zxing-cpp",
+        "preprocessing": "original"
+      },
+      {
+        "image": "08_blur_k21.png",
+        "category": "blur",
+        "size": "189x177",
+        "detected": true,
+        "decoded": true,
+        "payload_match": true,
+        "content": "https://example.com/qrshield-test",
+        "engine": "zxing-cpp",
+        "preprocessing": "original"
+      },
+      {
+        "image": "09_blur_k31.png",
+        "category": "blur",
+        "size": "190x177",
+        "detected": true,
+        "decoded": true,
+        "payload_match": true,
+        "content": "https://example.com/qrshield-test",
+        "engine": "zxing-cpp",
+        "preprocessing": "original"
+      },
+      {
+        "image": "10_dark_0.5.png",
+        "category": "dark",
+        "size": "190x177",
+        "detected": true,
+        "decoded": true,
+        "payload_match": true,
+        "content": "https://example.com/qrshield-test",
+        "engine": "zxing-cpp",
+        "preprocessing": "original"
+      },
+      {
+        "image": "11_dark_0.25.png",
+        "category": "dark",
+        "size": "189x177",
+        "detected": true,
+        "decoded": true,
+        "payload_match": true,
+        "content": "https://example.com/qrshield-test",
+        "engine": "zxing-cpp",
+        "preprocessing": "gaussian_blur"
+      },
+      {
+        "image": "12_dark_0.12.png",
+        "category": "dark",
+        "size": "190x176",
+        "detected": true,
+        "decoded": true,
+        "payload_match": true,
+        "content": "https://example.com/qrshield-test",
+        "engine": "zxing-cpp",
+        "preprocessing": "otsu"
+      },
+      {
+        "image": "13_bright_washed.png",
+        "category": "bright_washed",
+        "size": "189x176",
+        "detected": true,
+        "decoded": true,
+        "payload_match": true,
+        "content": "https://example.com/qrshield-test",
+        "engine": "zxing-cpp",
+        "preprocessing": "original"
+      },
+      {
+        "image": "14_resolution_200px.png",
+        "category": "resolution",
+        "size": "189x176",
+        "detected": true,
+        "decoded": true,
+        "payload_match": true,
+        "content": "https://example.com/qrshield-test",
+        "engine": "zxing-cpp",
+        "preprocessing": "original"
+      },
+      {
+        "image": "15_resolution_100px.png",
+        "category": "resolution",
+        "size": "190x176",
+        "detected": true,
+        "decoded": true,
+        "payload_match": true,
+        "content": "https://example.com/qrshield-test",
+        "engine": "zxing-cpp",
+        "preprocessing": "original"
+      },
+      {
+        "image": "16_resolution_60px.png",
+        "category": "resolution",
+        "size": "190x176",
+        "detected": true,
+        "decoded": true,
+        "payload_match": true,
+        "content": "https://example.com/qrshield-test",
+        "engine": "zxing-cpp",
+        "preprocessing": "original"
+      },
+      {
+        "image": "17_resolution_40px.png",
+        "category": "resolution",
+        "size": "189x176",
+        "detected": false,
+        "decoded": false,
+        "payload_match": false,
+        "content": null,
+        "engine": null,
+        "preprocessing": "none"
+      },
+      {
+        "image": "18_occlusion_5pct.png",
+        "category": "occlusion",
+        "size": "190x177",
+        "detected": true,
+        "decoded": true,
+        "payload_match": true,
+        "content": "https://example.com/qrshield-test",
+        "engine": "zxing-cpp",
+        "preprocessing": "original"
+      },
+      {
+        "image": "19_occlusion_10pct.png",
+        "category": "occlusion",
+        "size": "189x177",
+        "detected": true,
+        "decoded": false,
+        "payload_match": false,
+        "content": null,
+        "engine": null,
+        "preprocessing": "original"
+      },
+      {
+        "image": "20_occlusion_20pct.png",
+        "category": "occlusion",
+        "size": "189x177",
+        "detected": true,
+        "decoded": false,
+        "payload_match": false,
+        "content": null,
+        "engine": null,
+        "preprocessing": "otsu"
+      },
+      {
+        "image": "21_occlusion_30pct.png",
+        "category": "occlusion",
+        "size": "190x177",
+        "detected": true,
+        "decoded": false,
+        "payload_match": false,
+        "content": null,
+        "engine": null,
+        "preprocessing": "otsu"
+      },
+      {
+        "image": "22_noise_sigma25.png",
+        "category": "noise",
+        "size": "190x177",
+        "detected": true,
+        "decoded": true,
+        "payload_match": true,
+        "content": "https://example.com/qrshield-test",
+        "engine": "zxing-cpp",
+        "preprocessing": "original"
+      },
+      {
+        "image": "23_noise_sigma50.png",
+        "category": "noise",
+        "size": "189x177",
+        "detected": true,
+        "decoded": true,
+        "payload_match": true,
+        "content": "https://example.com/qrshield-test",
+        "engine": "zxing-cpp",
+        "preprocessing": "original"
+      },
+      {
+        "image": "24_noise_sigma80.png",
+        "category": "noise",
+        "size": "190x176",
+        "detected": true,
+        "decoded": true,
+        "payload_match": true,
+        "content": "https://example.com/qrshield-test",
+        "engine": "zxing-cpp",
+        "preprocessing": "original"
+      }
+    ],
+    "note": "Every image contains a QR code, so FP/TN and specificity are not meaningful. IoU is not reported because no bounding-box labels were provided."
+  },
+  "url_content": {
+    "content_type": {
+      "confusion_matrix": {
+        "tp": 4,
+        "fp": 0,
+        "tn": 2,
+        "fn": 0
+      },
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "specificity": 1.0,
+      "f1": 1.0,
+      "support": 6
+    },
+    "risk_level": {
+      "labels": [
+        "low",
+        "medium",
+        "high",
+        "unscored"
+      ],
+      "confusion_matrix": {
+        "low": {
+          "low": 1,
+          "medium": 0,
+          "high": 0,
+          "unscored": 0
+        },
+        "medium": {
+          "low": 0,
+          "medium": 2,
+          "high": 0,
+          "unscored": 0
+        },
+        "high": {
+          "low": 0,
+          "medium": 0,
+          "high": 1,
+          "unscored": 0
+        },
+        "unscored": {
+          "low": 0,
+          "medium": 0,
+          "high": 0,
+          "unscored": 0
+        }
+      },
+      "accuracy": 1.0,
+      "macro_f1": 0.75,
+      "weighted_f1": 1.0,
+      "per_class": {
+        "low": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 1
+        },
+        "medium": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2
+        },
+        "high": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 1
+        },
+        "unscored": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        }
+      },
+      "support": 4
+    },
+    "flagged_for_caution": {
+      "confusion_matrix": {
+        "tp": 3,
+        "fp": 0,
+        "tn": 1,
+        "fn": 0
+      },
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "specificity": 1.0,
+      "f1": 1.0,
+      "support": 4
+    },
+    "cases": [
+      {
+        "case": "valid_url",
+        "input": "https://example.com",
+        "expected_content": "url",
+        "predicted_content": "url",
+        "expected_risk": "low",
+        "predicted_risk": "low",
+        "risk_score": 0
+      },
+      {
+        "case": "suspicious_url",
+        "input": "https://example.com/login?next=verify",
+        "expected_content": "url",
+        "predicted_content": "url",
+        "expected_risk": "medium",
+        "predicted_risk": "medium",
+        "risk_score": 25
+      },
+      {
+        "case": "ip_based_url",
+        "input": "http://192.168.1.10/verify",
+        "expected_content": "url",
+        "predicted_content": "url",
+        "expected_risk": "high",
+        "predicted_risk": "high",
+        "risk_score": 75
+      },
+      {
+        "case": "url_shortener",
+        "input": "https://bit.ly/abc123",
+        "expected_content": "url",
+        "predicted_content": "url",
+        "expected_risk": "medium",
+        "predicted_risk": "medium",
+        "risk_score": 25
+      },
+      {
+        "case": "non_url",
+        "input": "QRShield offline payload",
+        "expected_content": "text",
+        "predicted_content": "text",
+        "expected_risk": null,
+        "predicted_risk": null,
+        "risk_score": null
+      },
+      {
+        "case": "invalid_url",
+        "input": "not a url",
+        "expected_content": "text",
+        "predicted_content": "text",
+        "expected_risk": null,
+        "predicted_risk": null,
+        "risk_score": null
+      }
+    ]
+  }
+}

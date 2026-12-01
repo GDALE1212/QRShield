@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { analyzeUrl, scanQrImage, toApiErrorMessage } from '../services/api'
+import {
+  analyzeUrl,
+  scanCameraFrame,
+  scanQrImage,
+  toApiErrorMessage,
+} from '../services/api'
 import type { ScanPhase, ScanResult, ScanSource } from '../types/qr'
 
 export function useQrScan() {
@@ -36,7 +41,10 @@ export function useQrScan() {
       setPhase('uploading')
 
       try {
-        const scanResult = await scanQrImage(file, controller.signal)
+        const scanResult =
+          scanSource === 'camera'
+            ? await scanCameraFrame(file, controller.signal)
+            : await scanQrImage(file, controller.signal)
 
         if (controller.signal.aborted) {
           return null

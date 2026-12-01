@@ -8,9 +8,13 @@ import type {
 
 const configuredBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim()
 
-export const API_BASE_URL = (
-  configuredBaseUrl || 'http://127.0.0.1:8000'
-).replace(/\/+$/, '')
+export const API_BASE_URL = configuredBaseUrl
+  ? configuredBaseUrl.replace(/\/+$/, '')
+  : import.meta.env.DEV
+    ? ''
+    : 'http://127.0.0.1:8000'
+
+const API_BASE_URL_LABEL = API_BASE_URL || window.location.origin
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -73,7 +77,7 @@ export function toApiErrorMessage(error: unknown, fallback: string): string {
     }
 
     if (!error.response || error.code === 'ERR_NETWORK') {
-      return `Cannot reach QRShield API at ${API_BASE_URL}. Start the backend and try again.`
+      return `Cannot reach QRShield API at ${API_BASE_URL_LABEL}. Start the backend and try again.`
     }
 
     return detail ?? error.message ?? fallback
@@ -198,17 +202,32 @@ function createFormData(file: File): FormData {
   return formData
 }
 
-export async function scanQrImage(
+async function postScanFrame(
+  path: string,
   file: File,
   signal?: AbortSignal,
 ): Promise<ScanResult> {
   const response = await api.post<RawScanResponse>(
-    '/api/scan-qr',
+    path,
     createFormData(file),
     { signal },
   )
 
   return normalizeScanResponse(response.data ?? {}, file.name)
+}
+
+export async function scanQrImage(
+  file: File,
+  signal?: AbortSignal,
+): Promise<ScanResult> {
+  return postScanFrame('/api/scan-qr', file, signal)
+}
+
+export async function scanCameraFrame(
+  file: File,
+  signal?: AbortSignal,
+): Promise<ScanResult> {
+  return postScanFrame('/api/scan-frame', file, signal)
 }
 
 export async function analyzeUrl(

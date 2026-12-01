@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { toApiErrorMessage } from '../services/api'
 import type { ScanResult } from '../types/qr'
 
-const FRAME_INTERVAL_MS = 1600
+const MAX_CAMERA_FRAME_BYTES = 4_500_000
+const JPEG_FRAME_QUALITY = 0.95
 
 export type CameraStatus =
   | 'idle'
@@ -11,6 +12,16 @@ export type CameraStatus =
   | 'capturing'
   | 'error'
   | 'stopped'
+
+function canvasToBlob(
+  canvas: HTMLCanvasElement,
+  type: string,
+  quality?: number,
+): Promise<Blob | null> {
+  return new Promise((resolve) => {
+    canvas.toBlob(resolve, type, quality)
+  })
+}
 
 function cameraErrorMessage(error: unknown): string {
   if (error instanceof DOMException) {
@@ -38,7 +49,6 @@ export function useCameraScanner(
   const videoRef = useRef<HTMLVideoElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
-  const intervalRef = useRef<number | null>(null)
   const captureInFlightRef = useRef(false)
 
   const [status, setStatus] = useState<CameraStatus>('idle')
@@ -47,11 +57,6 @@ export function useCameraScanner(
   const [framesScanned, setFramesScanned] = useState(0)
 
   const stop = useCallback(() => {
-    if (intervalRef.current !== null) {
-      window.clearInterval(intervalRef.current)
-      intervalRef.current = null
-    }
-
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => track.stop())
       streamRef.current = null
@@ -79,6 +84,7 @@ export function useCameraScanner(
       !video.videoWidth ||
       !video.videoHeight
     ) {
+      setMessage('Camera preview is still loading. Wait a moment, then press Scan frame again.')
       return
     }
 
@@ -96,18 +102,21 @@ export function useCameraScanner(
       canvas.height = video.videoHeight
       context.drawImage(video, 0, 0, canvas.width, canvas.height)
 
-      const blob = await new Promise<Blob | null>((resolve) => {
-        canvas.toBlob(resolve, 'image/jpeg', 0.9)
-      })
+      let blob = await canvasToBlob(canvas, 'image/png')
+
+      if (!blob || blob.size > MAX_CAMERA_FRAME_BYTES) {
+        blob = await canvasToBlob(canvas, 'image/jpeg', JPEG_FRAME_QUALITY)
+      }
 
       if (!blob) {
         throw new Error('Could not capture a camera frame.')
       }
 
+      const extension = blob.type === 'image/png' ? 'png' : 'jpg'
       const frame = new File(
         [blob],
-        `camera-frame-${Date.now()}.jpg`,
-        { type: 'image/jpeg' },
+        `camera-frame-${Date.now()}.${extension}`,
+        { type: blob.type },
       )
       const result = await onFrame(frame)
 
@@ -120,16 +129,16 @@ export function useCameraScanner(
       }
 
       if (result.decoded && result.content) {
-        setMessage('QR payload decoded. Live scanning paused.')
-        stop()
+        setMessage('QR payload decoded. The camera stays open; press Scan frame to scan another code.')
+        setStatus('scanning')
         return
       }
 
       setMessage(
         result.detected
-          ? 'QR detected but not decoded. Move closer or improve lighting.'
+          ? 'QR detected but not decoded. Hold steady, move closer, and improve lighting.'
           : result.message ??
-              'No QR code detected. Hold the code inside the frame.',
+              'No QR code detected. Hold the code inside the frame and press Scan frame again.',
       )
       setStatus('scanning')
     } catch (failure) {
@@ -138,7 +147,7 @@ export function useCameraScanner(
     } finally {
       captureInFlightRef.current = false
     }
-  }, [onFrame, stop])
+  }, [onFrame])
 
   const start = useCallback(async () => {
     setError(null)
@@ -158,9 +167,9 @@ export function useCameraScanner(
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: false,
         video: {
-          facingMode: { ideal: 'environment' },
-          width: { ideal: 1280 },
-          height: { ideal: 720 },
+          width: { ideal: 1920 },
+          height: { ideal: 1080 },
+          frameRate: { ideal: 30 },
         },
       })
 
@@ -176,11 +185,10 @@ export function useCameraScanner(
       await video.play()
 
       setStatus('scanning')
-      setMessage('Live scan active. Align a QR code inside the frame.')
+      setMessage(
+        'Camera preview active. Align a QR code, then press Scan frame to decode it.',
+      )
       setFramesScanned(0)
-      intervalRef.current = window.setInterval(() => {
-        void captureAndScan()
-      }, FRAME_INTERVAL_MS)
     } catch (failure) {
       stop()
       const text = cameraErrorMessage(failure)
@@ -188,7 +196,7 @@ export function useCameraScanner(
       setMessage(text)
       setStatus('error')
     }
-  }, [captureAndScan, stop])
+  }, [stop])
 
   useEffect(() => stop, [stop])
 

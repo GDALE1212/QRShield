@@ -13,9 +13,12 @@ React + TypeScript + Vite frontend for QRShield's Computer Vision QR scanning wo
 ### Backend
 
 - QRShield FastAPI backend running at `http://127.0.0.1:8000`
-- CORS enabled for:
+- Vite proxies `/api` to that backend in `dev` and `preview`, so the default local setup is same-origin
+- CORS is needed only if `VITE_API_BASE_URL` points directly at an absolute backend URL; the backend allows these origins by default:
   - `http://localhost:5173`
   - `http://127.0.0.1:5173`
+  - `http://[::1]:5173`
+  - the same hosts on preview port `4173`
 - `POST /api/scan-qr` accepting `multipart/form-data` with field name `file`
 - `POST /api/analyze-url` accepting `{ "url": string }`
 
@@ -75,14 +78,14 @@ Documented response:
   "detected": true,
   "decoded": true,
   "content": "https://example.com",
-  "engine": "OpenCV",
+  "engine": "opencv",
   "preprocessing": "original",
   "filename": "clean_01.png",
   "processing_time_ms": 25.4
 }
 ```
 
-The frontend also accepts the legacy response shape using `decoded_data`, `success`/`succes`, `is_url`, and `analysis`. Legacy responses remain readable, but `engine`, `preprocessing`, and `processing_time_ms` display as `Not reported` until the backend returns the documented fields.
+The frontend also accepts the legacy response shape using `decoded_data`, `success`/`succes`, `is_url`, and `analysis`. The backend now returns `engine`, `preprocessing`, `processing_time_ms`, `filename`, `attempts`, and decoder metadata; older responses still display `Not reported` for missing fields.
 
 If a decoded URL does not include an `analysis` object, the frontend calls `POST /api/analyze-url` to load the real rule-based assessment. Security verdicts are never hardcoded.
 
@@ -168,7 +171,7 @@ Theme precedence is stored preference, then OS `prefers-color-scheme`, then dark
 ## Troubleshooting
 
 - **Cannot reach the API**: confirm the backend is running on `127.0.0.1:8000` or set `VITE_API_BASE_URL`.
-- **CORS error**: confirm the backend allows the Vite origin listed in the requirements.
+- **CORS error**: confirm the backend allows the exact Vite origin shown in your browser address bar. If Vite binds to IPv6, use `http://localhost:5173` or allow `http://[::1]:5173`.
 - **Camera unavailable**: use `localhost` or HTTPS and allow camera permission in the browser.
 - **Not detected / Not decoded**: improve lighting, reduce motion, and fill the reticle with a complete QR code.
 - **Analysis unavailable**: confirm `POST /api/analyze-url` is available.

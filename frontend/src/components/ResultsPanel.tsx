@@ -93,9 +93,9 @@ export function ResultsPanel({
   const analysis = result?.analysis ?? null
 
   return (
-    <section className="flex min-h-[560px] flex-col overflow-hidden rounded-lg bg-panel">
+    <section className="panel-card flex min-h-[560px] flex-col overflow-hidden rounded-lg">
       <header className="flex items-center justify-between gap-3 px-5 py-4">
-        <h2 className="font-mono text-sm font-semibold uppercase tracking-[0.22em] text-accent">
+        <h2 className="font-mono text-sm font-semibold uppercase tracking-[0.22em] text-ink">
           Result
         </h2>
         {phase !== 'idle' && (
@@ -131,7 +131,7 @@ export function ResultsPanel({
           role="alert"
           className="mx-4 mt-1 flex items-start gap-2 rounded-md border-l-2 border-l-danger bg-input p-3"
         >
-          <AlertIcon className="mt-px h-4 w-4 shrink-0 text-danger" />
+          <AlertIcon className="icon-soft-red mt-px h-4 w-4 shrink-0" />
           <div>
             <p className="font-mono text-[10px] uppercase tracking-widest text-danger">
               Scan failed
@@ -145,7 +145,7 @@ export function ResultsPanel({
         <div className="relative flex flex-1 flex-col items-center justify-center bg-input p-6 text-center">
           {isBusy ? (
             <>
-              <LoaderIcon className="h-7 w-7 animate-spin text-muted" />
+              <LoaderIcon className="icon-soft-red h-7 w-7 animate-spin" />
               <p className="mt-4 font-mono text-[11px] uppercase tracking-widest text-ink">
                 {phase === 'analyzing'
                   ? 'Assessing URL rules'
@@ -160,7 +160,7 @@ export function ResultsPanel({
           ) : (
             <>
               <div className="rounded-md bg-tile p-3 text-muted">
-                <ScanIcon className="h-6 w-6" />
+                <ScanIcon className="icon-soft-red h-6 w-6" />
               </div>
               <p className="mt-4 font-mono text-[11px] uppercase tracking-widest text-muted">
                 Awaiting input
